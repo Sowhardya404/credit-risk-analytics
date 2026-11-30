@@ -38,9 +38,7 @@ handling of data leakage, class imbalance, and business-interpretable outputs.
 ## Dataset
 
 **Source:** [Loan Default Dataset — Kaggle](https://www.kaggle.com/datasets/yasserh/loan-default-dataset)  
-148,670 loan applications · 34 features · 24.6% default rate
-
-> Download `Loan_Default.csv` and place it in the `/data` folder before running.
+The repository includes `data/Loan_Default.csv`: 148,670 loan applications, 34 columns, and a 24.6% default rate.
 
 ---
 
@@ -48,23 +46,30 @@ handling of data leakage, class imbalance, and business-interpretable outputs.
 
 ### 1. Python Notebook (ML Pipeline)
 
-**Requirements:** Python 3.10+, or use Google Colab (recommended)
+**Requirements:** Python 3.10+ and pip, or use Google Colab.
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python -m pip install -r requirements.txt
 ```
 
 **Steps:**
 
-1. Place `Loan_Default.csv` in `/data/`
-2. Open `Credit_Risk_Analytics_System.ipynb`
-3. Run all cells top to bottom — outputs will be saved as:
-   - `credit_risk_scores.csv` — per-borrower risk scores and expected loss
-   - `risk_tier_summary.csv` — aggregated tier statistics
+1. From the repository root, start Jupyter in the notebook directory:
+
+   ```bash
+   cd notebooks
+   jupyter notebook Credit_Risk_Analytics_System.ipynb
+   ```
+
+2. Run all cells from top to bottom. The notebook reads `../data/Loan_Default.csv` and writes:
+   - `../final_outcome/credit_risk_scores.csv` — scores for the held-out test set
+   - `../final_outcome/risk_tier_summary.csv` — summary statistics by risk tier
 
 ### 2. Power BI Dashboard
 
-1. Open `loan Default Prediction.pbix` in Power BI Desktop
+1. Open `dashboard/loan Default Prediction.pbix` in Power BI Desktop
 2. Go to **Transform Data → Data Source Settings**
 3. Update the file path to point to your local `credit_risk_scores.csv` and `risk_tier_summary.csv`
 4. Click **Refresh** — all KPI cards and charts will update automatically
@@ -75,12 +80,11 @@ pip install -r requirements.txt
 
 ### Data Pipeline
 
-- **Split first:** The raw data is stratified into train and test sets before cleaning
+- **Split first:** After dropping duplicate rows and the identifier, data is stratified into train and test sets before imputation, outlier filtering, and encoding
 - **Missing values:** Train-derived median/mode values are applied to both splits
-- **Outlier removal:** IQR-based filtering is fitted and applied only to training data
+- **Outlier removal:** IQR cutoffs are learned from and applied only to training data; the held-out test set is not filtered
 - **Encoding:** One-hot encoding is fitted only on training data and applied to both splits
-- **Data leakage prevention:** Post-approval variables (`Interest_rate_spread`, `rate_of_interest`, 
-  `Upfront_charges`) explicitly excluded from model features
+- **Data leakage prevention:** Post-approval pricing and loan-structure fields are excluded before modeling
 
 ### Models Trained
 
@@ -92,15 +96,16 @@ pip install -r requirements.txt
 
 - **Train/test split:** 80/20, stratified
 - **Scaling:** `StandardScaler` fit on train only (no leakage)
-- **Validation:** 5-fold stratified cross-validation via `Pipeline`
+- **Early stopping:** XGBoost uses a validation split taken from the training data; the test set is reserved for final evaluation
+- **Validation:** 5-fold stratified cross-validation; scaling is refit per fold, while imputation, outlier filtering, and encoding are prepared on the full training split before cross-validation. Treat CV scores as potentially optimistic; the held-out test metrics are the final evaluation.
 
 ### Risk Segmentation
 
 | Tier | Default Probability | Recommended Action |
 |---|---|---|
 | Low Risk | < 30% | Approve; offer competitive rates |
-| Medium Risk | 30% – 65% | Approve with standard terms |
-| High Risk | > 65% | Decline or require additional collateral |
+| Medium Risk | 30% to < 65% | Approve with standard terms |
+| High Risk | >= 65% | Decline or require additional collateral |
 
 ### Expected Loss
 
@@ -119,25 +124,25 @@ $$EL = PD \times LGD \times EAD$$
 | ROC-AUC | 0.8088 | 0.8511 | **0.8740** |
 | CV AUC (5-fold) | 0.8142 ± 0.0046 | 0.8503 ± 0.0021 | **0.8695 ± 0.0030** |
 
-**Top predictive features (SHAP):** LTV ratio, Credit Type (EQUI), Debt-to-Income ratio, 
-Property Value, Income
+Metrics are measured on the 29,734-row held-out test set. The notebook also plots probability-calibration curves but does not calibrate the model probabilities.
+
+**Top Random Forest feature importances:** Credit Type (EQUI), LTV, Property Value, DTI, Income.
 
 **Business impact:**
 
 - Proactive identification of high-risk borrowers before loan approval
-- Expected Loss estimates support capital reserve planning (Basel III aligned)
+- Expected Loss estimates demonstrate a simplified PD × LGD × EAD calculation
 - Risk tier dashboard allows credit officers to prioritise reviews efficiently
-- SHAP explanations provide audit-ready reasoning per individual prediction
+- SHAP plots help inspect model behavior; explanations are not causal or, by themselves, regulatory approval
 
 ---
 
 ## Power BI Dashboard
 
-The `.pbix` dashboard includes:
+The `.pbix` dashboard contains a single Executive Summary page with:
 
-- **KPI cards:** Total borrowers, High Risk count, average default probability, total expected loss
-- **Scatter chart:** Default probability vs loan amount, coloured by risk tier
-- **Column charts:** Borrower distribution by risk tier; actual default rate by tier
+- **KPI cards** for portfolio metrics
+- **Charts:** default rate and borrower counts by risk tier, plus average loan amount by tier
 - **Slicer:** Filter by risk level interactively
 
 ---
