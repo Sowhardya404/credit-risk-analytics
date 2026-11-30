@@ -48,15 +48,15 @@ handling of data leakage, class imbalance, and business-interpretable outputs.
 
 ### 1. Python Notebook (ML Pipeline)
 
-**Requirements:** Python 3.8+, or use Google Colab (recommended)
+**Requirements:** Python 3.10+, or use Google Colab (recommended)
 
 ```bash
-pip install pandas numpy scikit-learn xgboost shap matplotlib seaborn
+pip install -r requirements.txt
 ```
 
 **Steps:**
 
-1. Place `Loan_Default.csv` in `/data/` (or update the path in Cell 3)
+1. Place `Loan_Default.csv` in `/data/`
 2. Open `Credit_Risk_Analytics_System.ipynb`
 3. Run all cells top to bottom — outputs will be saved as:
    - `credit_risk_scores.csv` — per-borrower risk scores and expected loss
@@ -64,7 +64,7 @@ pip install pandas numpy scikit-learn xgboost shap matplotlib seaborn
 
 ### 2. Power BI Dashboard
 
-1. Open `Loan_Prediction.pbix` in Power BI Desktop
+1. Open `loan Default Prediction.pbix` in Power BI Desktop
 2. Go to **Transform Data → Data Source Settings**
 3. Update the file path to point to your local `credit_risk_scores.csv` and `risk_tier_summary.csv`
 4. Click **Refresh** — all KPI cards and charts will update automatically
@@ -75,9 +75,10 @@ pip install pandas numpy scikit-learn xgboost shap matplotlib seaborn
 
 ### Data Pipeline
 
-- **Missing values:** Numeric → median imputation; Categorical → mode imputation
-- **Outlier removal:** IQR-based filtering on `income`, `loan_amount`, `Credit_Score`
-- **Encoding:** One-hot encoding for categorical features
+- **Split first:** The raw data is stratified into train and test sets before cleaning
+- **Missing values:** Train-derived median/mode values are applied to both splits
+- **Outlier removal:** IQR-based filtering is fitted and applied only to training data
+- **Encoding:** One-hot encoding is fitted only on training data and applied to both splits
 - **Data leakage prevention:** Post-approval variables (`Interest_rate_spread`, `rate_of_interest`, 
   `Upfront_charges`) explicitly excluded from model features
 
@@ -114,9 +115,9 @@ $$EL = PD \times LGD \times EAD$$
 
 | Metric | Logistic Regression | Random Forest | XGBoost |
 |---|---|---|---|
-| Accuracy | ~81.7% | ~85.9% | ~86.8% |
-| ROC-AUC | ~0.82 | ~0.85 | **~0.87** |
-| CV AUC (5-fold) | 0.814 ± 0.002 | 0.852 ± 0.003 | **0.870 ± 0.003** |
+| Accuracy | 82.0% | 86.3% | 86.9% |
+| ROC-AUC | 0.8088 | 0.8511 | **0.8740** |
+| CV AUC (5-fold) | 0.8142 ± 0.0046 | 0.8503 ± 0.0021 | **0.8695 ± 0.0030** |
 
 **Top predictive features (SHAP):** LTV ratio, Credit Type (EQUI), Debt-to-Income ratio, 
 Property Value, Income
