@@ -1,0 +1,10 @@
+column,iqr_rule,flagged_rows,population_rows
+loan_amount,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,1447,124545
+rate_of_interest,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,665,124545
+Interest_rate_spread,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,476,124545
+Upfront_charges,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,2826,124545
+term,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,23513,124545
+property_value,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,5156,124545
+income,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,5772,124545
+LTV,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,1980,124545
+dtir1,outside Q1 - 1.5*IQR / Q3 + 1.5*IQR,2013,124545

@@ -1,161 +1,75 @@
-# Credit Risk Analytics & Default Prediction System
+﻿# Credit Risk Analytics
 
-End-to-end machine learning pipeline for loan default prediction, risk segmentation, 
-and expected loss estimation — with an interactive Power BI dashboard for business stakeholders.
+A reproducible credit-risk analytics project using Python to turn a large loan dataset into clear portfolio findings, transparent risk-rule comparisons, fairness checks, and decision scenarios.
 
----
+> **Portfolio project:** demonstrates data cleaning decisions, exploratory analysis, validation design, metric reporting, reusable Python code, tests, and Power BI ready outputs. The rule comparisons are educational and are not a production lending model.
 
-## Project Overview
+## Project highlights
 
-This project builds a production-style credit risk system that:
+- Analyzed **148,670 loan records** with **34 fields** from a 2019 dataset.
+- Documented data quality, missingness, unusual values, and potential leakage before drawing conclusions.
+- Created a clearly defined analysis population of **124,545 records** and recorded why it differs from the source population.
+- Compared predeclared credit-score, debt-to-income, and loan-to-value rules on separate train, validation, and test partitions.
+- Evaluated the selected **LTV > 80** rule once on the held-out test partition: **ROC-AUC 0.5707** and **PR-AUC 0.1890**.
+- Compared rule outcomes across gender, age, and region; reported group differences without claiming the rule is fair.
+- Built approval and loss scenarios across multiple LTV cut-offs and assumed loss-given-default rates.
+- Added reusable analysis functions and automated checks for the split, feature exclusions, rules, and loss calculations.
 
-- Predicts whether a borrower will default on a loan using supervised ML
-- Segments borrowers into **Low / Medium / High Risk** tiers based on predicted probability
-- Calculates **Expected Loss in USD** per borrower (Basel III EL = PD × LGD × EAD framework)
-- Explains model predictions using **SHAP values** (industry standard for regulated environments)
-- Exports scored data to **Power BI** for executive-level visual reporting
+## What the analysis found
 
-The system is designed to mirror real-world credit underwriting workflows — with explicit 
-handling of data leakage, class imbalance, and business-interpretable outputs.
+Within the selected analysis population:
 
----
+| Segment | Observed default rate |
+|---|---:|
+| Type 2 loans | 28.28% |
+| Type 1 loans | 14.39% |
+| Lowest income fifth | 26.69% |
+| Highest income fifth | 11.74% |
 
-## Tech Stack
+The LTV rule (`LTV > 80`) ranked defaults better than the other simple rules tested, but its test ROC-AUC of **0.5707** indicates modest separation. It is a binary indicator—not an estimated probability, optimized policy, or recommendation to approve or decline a loan.
 
-| Layer | Tools |
+## Method at a glance
+
+1. Profile the source data and record quality and leakage concerns.
+2. Apply the documented population filter: exclude `credit_type=EQUI` and records missing property value or DTI.
+3. Create a fixed-seed, stratified **60/20/20** train/validation/test split.
+4. Compare predeclared rules using validation data; evaluate the selected rule once on the test data.
+5. Review group-level outcomes and illustrative approval/loss scenarios.
+6. Export analysis results and document assumptions and limitations.
+
+The population filter was chosen after reviewing outcome associations. Therefore, the findings describe this selected population and should not be generalized to all applicants without further study.
+
+## Repository guide
+
+| Path | Contents |
 |---|---|
-| Language | Python 3 |
-| Data Processing | Pandas, NumPy |
-| Machine Learning | Scikit-learn (Logistic Regression, Random Forest), XGBoost |
-| Model Explainability | SHAP |
-| Visualisation (Python) | Matplotlib, Seaborn |
-| Business Dashboard | Microsoft Power BI |
-| Notebook Environment | Jupyter Notebook |
-| Data Format | CSV (Loan_Default.csv) |
+| `data/Loan_Default.csv` | Source dataset used by the analysis |
+| `notebooks/Credit_Risk_Analytics_System.ipynb` | Original exploratory notebook |
+| `src/analysis.py` | Reusable split, rule, feature-selection, and scenario helpers |
+| `tests/` | Automated checks for the reusable helpers |
+| `reports/` | Data-quality, leakage, descriptive, fairness, and scenario reports |
+| `reports/powerbi/` | Documented Power BI-ready exports for the analysis-only workflow |
+| `final_outcome/` | Existing outputs from the original notebook |
+| `dashboard/` | Saved Power BI dashboard file |
 
----
+The phase reports and their documented analysis-only workflow are the source for the headline rule findings. The notebook and `final_outcome/` are preserved as prior project work.
 
-## Dataset
+## Run locally
 
-**Source:** [Loan Default Dataset — Kaggle](https://www.kaggle.com/datasets/yasserh/loan-default-dataset)  
-The repository includes `data/Loan_Default.csv`: 148,670 loan applications, 34 columns, and a 24.6% default rate.
+From the repository root, create a virtual environment, install dependencies, and run the checks:
 
----
-
-## How to Run
-
-### 1. Python Notebook (ML Pipeline)
-
-**Requirements:** Python 3.10+ and pip, or use Google Colab.
-
-```bash
+```powershell
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python -m pytest
 ```
 
-**Steps:**
+## Important context
 
-1. From the repository root, start Jupyter in the notebook directory:
-
-   ```bash
-   cd notebooks
-   jupyter notebook Credit_Risk_Analytics_System.ipynb
-   ```
-
-2. Run all cells from top to bottom. The notebook reads `../data/Loan_Default.csv` and writes:
-   - `../final_outcome/credit_risk_scores.csv` — scores for the held-out test set
-   - `../final_outcome/risk_tier_summary.csv` — summary statistics by risk tier
-
-### 2. Power BI Dashboard
-
-1. Open `dashboard/loan Default Prediction.pbix` in Power BI Desktop
-2. Go to **Transform Data → Data Source Settings**
-3. Update the file path to point to your local `credit_risk_scores.csv` and `risk_tier_summary.csv`
-4. Click **Refresh** — all KPI cards and charts will update automatically
-
----
-
-## Methodology
-
-### Data Pipeline
-
-- **Split first:** After dropping duplicate rows and the identifier, data is stratified into train and test sets before imputation, outlier filtering, and encoding
-- **Missing values:** Train-derived median/mode values are applied to both splits
-- **Outlier removal:** IQR cutoffs are learned from and applied only to training data; the held-out test set is not filtered
-- **Encoding:** One-hot encoding is fitted only on training data and applied to both splits
-- **Data leakage prevention:** Post-approval pricing and loan-structure fields are excluded before modeling
-
-### Models Trained
-
-| Model | Notes |
-|---|---|
-| Logistic Regression | Interpretable baseline; `class_weight='balanced'` |
-| Random Forest | Captures non-linear interactions; depth-constrained to prevent overfitting |
-| XGBoost | Gradient boosting; `scale_pos_weight` for class imbalance; early stopping |
-
-- **Train/test split:** 80/20, stratified
-- **Scaling:** `StandardScaler` fit on train only (no leakage)
-- **Early stopping:** XGBoost uses a validation split taken from the training data; the test set is reserved for final evaluation
-- **Validation:** 5-fold stratified cross-validation; scaling is refit per fold, while imputation, outlier filtering, and encoding are prepared on the full training split before cross-validation. Treat CV scores as potentially optimistic; the held-out test metrics are the final evaluation.
-
-### Risk Segmentation
-
-| Tier | Default Probability | Recommended Action |
-|---|---|---|
-| Low Risk | < 30% | Approve; offer competitive rates |
-| Medium Risk | 30% to < 65% | Approve with standard terms |
-| High Risk | >= 65% | Decline or require additional collateral |
-
-### Expected Loss
-
-$$EL = PD \times LGD \times EAD$$
-
-> *Simplification: LGD = 100%, EAD = original loan amount. This is a conservative upper-bound estimate. 
-> A production model would use historical recovery rates (typically 30–60% for secured mortgages).*
-
----
-
-## Results
-
-| Metric | Logistic Regression | Random Forest | XGBoost |
-|---|---|---|---|
-| Accuracy | 82.0% | 86.3% | 86.9% |
-| ROC-AUC | 0.8088 | 0.8511 | **0.8740** |
-| CV AUC (5-fold) | 0.8142 ± 0.0046 | 0.8503 ± 0.0021 | **0.8695 ± 0.0030** |
-
-Metrics are measured on the 29,734-row held-out test set. The notebook also plots probability-calibration curves but does not calibrate the model probabilities.
-
-**Top Random Forest feature importances:** Credit Type (EQUI), LTV, Property Value, DTI, Income.
-
-**Business impact:**
-
-- Proactive identification of high-risk borrowers before loan approval
-- Expected Loss estimates demonstrate a simplified PD × LGD × EAD calculation
-- Risk tier dashboard allows credit officers to prioritise reviews efficiently
-- SHAP plots help inspect model behavior; explanations are not causal or, by themselves, regulatory approval
-
----
-
-## Power BI Dashboard
-
-The `.pbix` dashboard contains a single Executive Summary page with:
-
-- **KPI cards** for portfolio metrics
-- **Charts:** default rate and borrower counts by risk tier, plus average loan amount by tier
-- **Slicer:** Filter by risk level interactively
-
----
-
-## Author
-
-**Sowhardya Biswas**  
-
-Email:sowhardya.biswas2003@gmail.com
-
----
-
-## License
-
-This project is for educational and portfolio purposes only.
-
+- The planned scikit-learn model comparison could not run because Windows Application Control blocked a compiled scikit-learn extension. The project therefore reports transparent rule comparisons and does **not** claim fitted-model results.
+- The data is from 2019; performance on newer loans is unknown.
+- Some category definitions, income units, currency, and recovery outcomes are undocumented.
+- Loss scenarios use assumed LGD and a group-level default-rate proxy; they are not calibrated per-loan expected losses or profitability estimates.
+- Fairness results are descriptive comparisons, not a fairness certification.
+- These retrospective results are not intended for real lending decisions.

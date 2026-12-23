@@ -1,0 +1,16 @@
+{
+  "selected_rule": "LTV > 80 rule",
+  "test_rows": 24911,
+  "test_defaults": 4067,
+  "test_default_rate": 0.1632612099072699,
+  "roc_auc": 0.5707109216535523,
+  "pr_auc": 0.18898927995709663,
+  "brier": 0.3648588976757256,
+  "seed": 42,
+  "confusion_counts": {
+    "tp": 1932,
+    "fp": 6954,
+    "tn": 13890,
+    "fn": 2135
+  }
+}

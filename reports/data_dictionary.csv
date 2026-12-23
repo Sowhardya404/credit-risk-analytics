@@ -1,0 +1,35 @@
+column,description_from_name_or_values,known_at_application
+ID,Row/application identifier,not sure
+year,Calendar year,yes
+loan_limit,Loan limit category; codes cf/ncf,not sure
+Gender,Recorded gender/group; includes Joint and Sex Not Available,not sure
+approv_in_adv,Advance approval indicator; codes pre/nopre,not sure
+loan_type,Loan type; coded type1/type2/type3,not sure
+loan_purpose,Loan purpose; coded p1-p4,not sure
+Credit_Worthiness,Credit-worthiness category; l1/l2 codes,not sure
+open_credit,Open credit indicator; opc/nopc,not sure
+business_or_commercial,Business/commercial indicator; b/c and nob/c,not sure
+loan_amount,Loan amount,yes
+rate_of_interest,Interest rate,no
+Interest_rate_spread,Interest rate spread,no
+Upfront_charges,Upfront charges,no
+term,Loan term,yes
+Neg_ammortization,Negative amortization indicator,not sure
+interest_only,Interest-only indicator,not sure
+lump_sum_payment,Lump-sum payment indicator,not sure
+property_value,Property value,yes
+construction_type,Construction type; sb/mh codes,not sure
+occupancy_type,Occupancy type; pr/ir/sr codes,not sure
+Secured_by,Collateral type; home/land,yes
+total_units,Number of units; 1U-4U codes,yes
+income,Income; period/currency undocumented,not sure
+credit_type,Credit bureau/type; CIB/CRIF/EXP/EQUI,not sure
+Credit_Score,Credit score,yes
+co-applicant_credit_type,Co-applicant credit type; CIB/EXP,not sure
+age,Age band,yes
+submission_of_application,Application submission timing; to_inst/not_inst,no
+LTV,Loan-to-value ratio,yes
+Region,Region category,not sure
+Security_Type,Security type; direct/Indriect codes,not sure
+Status,Target status (0/1),no
+dtir1,Debt-to-income ratio,yes
